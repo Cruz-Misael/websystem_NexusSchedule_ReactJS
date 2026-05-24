@@ -68,7 +68,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function signUp({ email, password, full_name, phone, birth_date }: SignUpData) {
     const { data, error } = await supabase.auth.signUp({ email, password })
-    if (error) return { error: error.message }
+    if (error) {
+      if (error.status === 429) {
+        return { error: 'Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.' }
+      }
+      return { error: error.message }
+    }
+
+    // Supabase retorna user com identities vazias quando o e-mail já existe
+    // (proteção anti-enumeração — não retorna erro explícito)
+    if (!data.user?.identities?.length) {
+      return { error: 'Este e-mail já está cadastrado. Tente fazer login.' }
+    }
+
     if (data.user) {
       const { error: profileError } = await supabase.from('profiles').insert({
         id: data.user.id,
@@ -77,7 +89,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         birth_date,
         role: 'client',
       })
-      if (profileError) return { error: profileError.message }
+      if (profileError) {
+        // FK violation (23503): ID retornado não existe em auth.users — e-mail já registrado
+        if (profileError.code === '23503') {
+          return { error: 'Este e-mail já está cadastrado. Tente fazer login.' }
+        }
+        return { error: profileError.message }
+      }
     }
     return { error: null }
   }

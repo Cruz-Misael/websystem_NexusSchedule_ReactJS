@@ -15,6 +15,8 @@ const AdminAnalytics     = lazy(() => import('@/pages/admin/AnalyticsPage'))
 const AdminClients       = lazy(() => import('@/pages/admin/ClientsPage'))
 const AdminServices      = lazy(() => import('@/pages/admin/ServicesPage'))
 const AdminAvailability  = lazy(() => import('@/pages/admin/AvailabilityPage'))
+const AdminSettings      = lazy(() => import('@/pages/admin/SettingsPage'))
+const AdminTeam          = lazy(() => import('@/pages/admin/TeamPage'))
 
 function PageLoader() {
   return (
@@ -65,12 +67,14 @@ export function AppRouter() {
           <Route path="/profile"         element={<ClientRoute><ProfilePage /></ClientRoute>} />
 
           {/* Admin */}
-          <Route path="/admin"                  element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-          <Route path="/admin/calendar"         element={<AdminRoute><AdminCalendar /></AdminRoute>} />
-          <Route path="/admin/analytics"        element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
-          <Route path="/admin/clients"          element={<AdminRoute><AdminClients /></AdminRoute>} />
-          <Route path="/admin/services"         element={<AdminRoute><AdminServices /></AdminRoute>} />
-          <Route path="/admin/availability"     element={<AdminRoute><AdminAvailability /></AdminRoute>} />
+          <Route path="/admin"                 element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/calendar"        element={<AdminRoute><AdminCalendar /></AdminRoute>} />
+          <Route path="/admin/analytics"       element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
+          <Route path="/admin/clients"         element={<AdminRoute><AdminClients /></AdminRoute>} />
+          <Route path="/admin/services"        element={<AdminRoute><AdminServices /></AdminRoute>} />
+          <Route path="/admin/availability"    element={<AdminRoute><AdminAvailability /></AdminRoute>} />
+          <Route path="/admin/configuracoes"   element={<AdminRoute><AdminSettings /></AdminRoute>} />
+          <Route path="/admin/team"            element={<AdminRoute><AdminTeam /></AdminRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

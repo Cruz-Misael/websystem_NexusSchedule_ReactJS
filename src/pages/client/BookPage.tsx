@@ -5,14 +5,13 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
-import type { Service, TimeSlot } from '@/types'
+import type { Service, TimeSlot, Profile } from '@/types'
 import { formatCurrency, formatDate, formatTime, addMinutes } from '@/utils/cn'
-
-const STEPS = ['Serviço', 'Data', 'Horário', 'Confirmação']
 
 export default function BookPage() {
   const { user } = useAuth()
-  const [step, setStep] = useState(0)
+  const [professionals, setProfessionals] = useState<Profile[]>([])
+  const [selectedProfessional, setSelectedProfessional] = useState<Profile | null>(null)
   const [services, setServices] = useState<Service[]>([])
   const [selectedService, setSelectedService] = useState<Service | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
@@ -22,31 +21,46 @@ export default function BookPage() {
   const [loading, setLoading] = useState(false)
   const [slotsLoading, setSlotsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
-  const [therapistId, setTherapistId] = useState<string | null>(null)
+  const [step, setStep] = useState(0)
+
+  const multiPro = professionals.length > 1
+  // Steps: [Professional?] → Service → Date → Time → Confirm
+  const steps = multiPro
+    ? ['Profissional', 'Serviço', 'Data', 'Horário', 'Confirmação']
+    : ['Serviço', 'Data', 'Horário', 'Confirmação']
+
+  // Map logical steps to internal step indices
+  const serviceStep  = multiPro ? 1 : 0
+  const dateStep     = multiPro ? 2 : 1
+  const timeStep     = multiPro ? 3 : 2
+  const confirmStep  = multiPro ? 4 : 3
 
   useEffect(() => {
     async function load() {
-      const [{ data: srv }, { data: therapist }] = await Promise.all([
+      const [{ data: srv }, { data: profs }] = await Promise.all([
         supabase.from('services').select('*').eq('is_active', true).order('name'),
-        supabase.from('profiles').select('id').eq('role', 'therapist').single(),
+        supabase.from('profiles').select('*').eq('role', 'therapist').order('full_name'),
       ])
+      const profList = profs ?? []
       setServices(srv ?? [])
-      setTherapistId(therapist?.id ?? null)
+      setProfessionals(profList)
+      if (profList.length === 1) setSelectedProfessional(profList[0])
     }
     load()
   }, [])
 
   useEffect(() => {
-    if (!selectedDate || !selectedService || !therapistId) return
+    if (!selectedDate || !selectedService || !selectedProfessional) return
     loadSlots()
-  }, [selectedDate, selectedService, therapistId])
+  }, [selectedDate, selectedService, selectedProfessional])
 
   async function loadSlots() {
-    if (!selectedDate || !selectedService || !therapistId) return
+    if (!selectedDate || !selectedService || !selectedProfessional) return
     setSlotsLoading(true)
 
     const date = new Date(selectedDate + 'T00:00:00')
     const dayOfWeek = date.getDay()
+    const therapistId = selectedProfessional.id
 
     const [{ data: avail }, { data: exception }, { data: booked }] = await Promise.all([
       supabase.from('therapist_availability')
@@ -68,7 +82,7 @@ export default function BookPage() {
     const raw = exception ?? avail[0]
     const startTime = raw.start_time ?? avail[0].start_time
     const endTime   = raw.end_time   ?? avail[0].end_time
-    const duration = selectedService.duration_minutes
+    const duration  = selectedService.duration_minutes
     const generated: TimeSlot[] = []
     let cursor = startTime.slice(0, 5)
 
@@ -85,21 +99,31 @@ export default function BookPage() {
   }
 
   async function confirmBooking() {
-    if (!user || !therapistId || !selectedService || !selectedSlot || !selectedDate) return
+    if (!user || !selectedProfessional || !selectedService || !selectedSlot || !selectedDate) return
     setLoading(true)
     const { error } = await supabase.from('appointments').insert({
-      client_id: user.id,
-      therapist_id: therapistId,
-      service_id: selectedService.id,
+      client_id:      user.id,
+      therapist_id:   selectedProfessional.id,
+      service_id:     selectedService.id,
       scheduled_date: selectedDate,
-      start_time: selectedSlot.start,
-      end_time: selectedSlot.end,
-      price: selectedService.price,
-      client_notes: notes || null,
-      status: 'scheduled',
+      start_time:     selectedSlot.start,
+      end_time:       selectedSlot.end,
+      price:          selectedService.price,
+      client_notes:   notes || null,
+      status:         'scheduled',
     })
     setLoading(false)
     if (!error) setSuccess(true)
+  }
+
+  function reset() {
+    setSuccess(false)
+    setStep(0)
+    if (professionals.length > 1) setSelectedProfessional(null)
+    setSelectedService(null)
+    setSelectedDate('')
+    setSelectedSlot(null)
+    setNotes('')
   }
 
   if (success) {
@@ -107,17 +131,18 @@ export default function BookPage() {
       <ClientLayout>
         <div className="flex items-center justify-center py-20">
           <div className="text-center max-w-sm animate-fade-in">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Check className="w-8 h-8 text-emerald-600" />
+            <div className="w-16 h-16 bg-brand-50 border-2 border-brand-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Check className="w-8 h-8 text-brand-700" />
             </div>
-            <h2 className="font-serif text-2xl font-semibold text-gray-900 mb-2">Agendamento confirmado!</h2>
-            <p className="text-gray-500 text-sm mb-2">
+            <h2 className="text-2xl font-black text-zinc-900 tracking-tight mb-2">Agendamento confirmado!</h2>
+            <p className="text-zinc-500 text-sm mb-2">
               <strong>{selectedService?.name}</strong> em {formatDate(selectedDate)} às {formatTime(selectedSlot!.start)}
             </p>
-            <p className="text-gray-400 text-sm mb-6">Em breve você receberá uma confirmação.</p>
-            <Button onClick={() => { setSuccess(false); setStep(0); setSelectedService(null); setSelectedDate(''); setSelectedSlot(null); setNotes('') }}>
-              Fazer novo agendamento
-            </Button>
+            {selectedProfessional && professionals.length > 1 && (
+              <p className="text-zinc-400 text-sm mb-2">com {selectedProfessional.full_name}</p>
+            )}
+            <p className="text-zinc-400 text-sm mb-6">Em breve você receberá uma confirmação.</p>
+            <Button onClick={reset}>Fazer novo agendamento</Button>
           </div>
         </div>
       </ClientLayout>
@@ -127,34 +152,60 @@ export default function BookPage() {
   return (
     <ClientLayout>
       <div className="max-w-2xl mx-auto">
-        <h1 className="font-serif text-2xl font-semibold text-gray-900 mb-2">Agendar Sessão</h1>
-        <p className="text-gray-500 text-sm mb-8">Escolha o serviço, data e horário disponíveis</p>
+        <h1 className="text-2xl font-black text-zinc-900 tracking-tight mb-1">Novo Agendamento</h1>
+        <p className="text-zinc-500 text-sm mb-8">Escolha o serviço, data e horário disponíveis</p>
 
         {/* Step indicator */}
         <div className="flex items-center gap-2 mb-8">
-          {STEPS.map((label, i) => (
+          {steps.map((label, i) => (
             <div key={label} className="flex items-center gap-2">
               <button
                 onClick={() => i < step && setStep(i)}
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-all ${
-                  i < step ? 'step-done' : i === step ? 'step-active' : 'step-inactive'
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  i < step ? 'bg-brand-100 text-brand-700' : i === step ? 'bg-brand-700 text-white shadow-md shadow-brand-900/30' : 'bg-zinc-200 text-zinc-400'
                 }`}
               >
                 {i < step ? <Check className="w-3.5 h-3.5" /> : i + 1}
               </button>
-              <span className={`text-xs font-medium hidden sm:block ${i === step ? 'text-brand-700' : 'text-gray-400'}`}>{label}</span>
-              {i < STEPS.length - 1 && <ChevronRight className="w-4 h-4 text-gray-300" />}
+              <span className={`text-xs font-semibold hidden sm:block ${i === step ? 'text-brand-700' : 'text-zinc-400'}`}>{label}</span>
+              {i < steps.length - 1 && <ChevronRight className="w-4 h-4 text-zinc-300" />}
             </div>
           ))}
         </div>
 
-        {/* Step 0 — Service */}
-        {step === 0 && (
+        {/* Step: Professional (only if multiple) */}
+        {multiPro && step === 0 && (
           <div className="animate-fade-in">
-            <h2 className="font-medium text-gray-700 mb-4">Escolha o serviço</h2>
+            <h2 className="font-bold text-zinc-700 mb-4 text-sm uppercase tracking-wide">Escolha o profissional</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {professionals.map(p => (
+                <Card
+                  key={p.id}
+                  onClick={() => { setSelectedProfessional(p); setStep(serviceStep) }}
+                  selected={selectedProfessional?.id === p.id}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-900 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                      {p.full_name[0]}
+                    </div>
+                    <div>
+                      <p className="font-bold text-zinc-900">{p.full_name}</p>
+                      {p.phone && <p className="text-sm text-zinc-400">{p.phone}</p>}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Step: Service */}
+        {step === serviceStep && (
+          <div className="animate-fade-in">
+            <h2 className="font-bold text-zinc-700 mb-4 text-sm uppercase tracking-wide">Escolha o serviço</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {services.map(s => (
-                <Card key={s.id} onClick={() => { setSelectedService(s); setStep(1) }} selected={selectedService?.id === s.id}>
+                <Card key={s.id} onClick={() => { setSelectedService(s); setStep(dateStep) }} selected={selectedService?.id === s.id}>
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="font-semibold text-gray-900">{s.name}</p>
@@ -171,10 +222,10 @@ export default function BookPage() {
           </div>
         )}
 
-        {/* Step 1 — Date */}
-        {step === 1 && (
+        {/* Step: Date */}
+        {step === dateStep && (
           <div className="animate-fade-in">
-            <h2 className="font-medium text-gray-700 mb-4">Escolha a data</h2>
+            <h2 className="font-bold text-zinc-700 mb-4 text-sm uppercase tracking-wide">Escolha a data</h2>
             <Card>
               <input
                 type="date"
@@ -185,23 +236,23 @@ export default function BookPage() {
               />
             </Card>
             <div className="flex gap-3 mt-6">
-              <Button variant="secondary" onClick={() => setStep(0)}>Voltar</Button>
-              <Button onClick={() => setStep(2)} disabled={!selectedDate}>Continuar</Button>
+              <Button variant="secondary" onClick={() => setStep(serviceStep)}>Voltar</Button>
+              <Button onClick={() => setStep(timeStep)} disabled={!selectedDate}>Continuar</Button>
             </div>
           </div>
         )}
 
-        {/* Step 2 — Time */}
-        {step === 2 && (
+        {/* Step: Time */}
+        {step === timeStep && (
           <div className="animate-fade-in">
-            <h2 className="font-medium text-gray-700 mb-1">Escolha o horário</h2>
-            <p className="text-sm text-gray-400 mb-4">{formatDate(selectedDate)}</p>
+            <h2 className="font-bold text-zinc-700 mb-1 text-sm uppercase tracking-wide">Escolha o horário</h2>
+            <p className="text-sm text-zinc-400 mb-4">{formatDate(selectedDate)}</p>
             {slotsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-brand-700 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : slots.length === 0 ? (
-              <Card><p className="text-sm text-gray-500 text-center py-4">Sem horários disponíveis nesta data.</p></Card>
+              <Card><p className="text-sm text-zinc-500 text-center py-4">Sem horários disponíveis nesta data.</p></Card>
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {slots.map(slot => (
@@ -209,12 +260,12 @@ export default function BookPage() {
                     key={slot.start}
                     disabled={!slot.available}
                     onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-xl py-2.5 text-sm font-medium border transition-all ${
+                    className={`rounded-xl py-2.5 text-sm font-semibold border transition-all ${
                       !slot.available
-                        ? 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'
+                        ? 'bg-zinc-50 text-zinc-300 border-zinc-100 cursor-not-allowed'
                         : selectedSlot?.start === slot.start
-                        ? 'bg-brand-600 text-white border-brand-600'
-                        : 'bg-white text-gray-700 border-gray-200 hover:border-brand-300'
+                        ? 'bg-brand-700 text-white border-brand-700 shadow-md shadow-brand-900/20'
+                        : 'bg-white text-zinc-700 border-zinc-200 hover:border-brand-400 hover:text-brand-700'
                     }`}
                   >
                     {formatTime(slot.start)}
@@ -223,18 +274,21 @@ export default function BookPage() {
               </div>
             )}
             <div className="flex gap-3 mt-6">
-              <Button variant="secondary" onClick={() => setStep(1)}>Voltar</Button>
-              <Button onClick={() => setStep(3)} disabled={!selectedSlot}>Continuar</Button>
+              <Button variant="secondary" onClick={() => setStep(dateStep)}>Voltar</Button>
+              <Button onClick={() => setStep(confirmStep)} disabled={!selectedSlot}>Continuar</Button>
             </div>
           </div>
         )}
 
-        {/* Step 3 — Confirm */}
-        {step === 3 && selectedService && selectedSlot && (
+        {/* Step: Confirm */}
+        {step === confirmStep && selectedService && selectedSlot && (
           <div className="animate-fade-in">
-            <h2 className="font-medium text-gray-700 mb-4">Confirmar agendamento</h2>
+            <h2 className="font-bold text-zinc-700 mb-4 text-sm uppercase tracking-wide">Confirmar agendamento</h2>
             <Card className="mb-4">
               <div className="space-y-3">
+                {multiPro && selectedProfessional && (
+                  <Row label="Profissional" value={selectedProfessional.full_name} />
+                )}
                 <Row label="Serviço"  value={selectedService.name} />
                 <Row label="Data"     value={formatDate(selectedDate)} />
                 <Row label="Horário"  value={`${formatTime(selectedSlot.start)} – ${formatTime(selectedSlot.end)}`} />
@@ -248,12 +302,12 @@ export default function BookPage() {
                 rows={3}
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
-                placeholder="Alguma informação importante para a terapeuta..."
+                placeholder="Alguma informação importante para o profissional..."
                 className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 resize-none"
               />
             </Card>
             <div className="flex gap-3 mt-6">
-              <Button variant="secondary" onClick={() => setStep(2)}>Voltar</Button>
+              <Button variant="secondary" onClick={() => setStep(timeStep)}>Voltar</Button>
               <Button loading={loading} onClick={confirmBooking}>Confirmar agendamento</Button>
             </div>
           </div>
@@ -265,9 +319,9 @@ export default function BookPage() {
 
 function Row({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className="flex items-center justify-between py-1 border-b border-gray-50 last:border-0">
-      <span className="text-sm text-gray-500">{label}</span>
-      <span className={`text-sm font-medium ${highlight ? 'text-brand-600' : 'text-gray-900'}`}>{value}</span>
+    <div className="flex items-center justify-between py-1.5 border-b border-zinc-50 last:border-0">
+      <span className="text-sm text-zinc-500">{label}</span>
+      <span className={`text-sm font-bold ${highlight ? 'text-brand-700' : 'text-zinc-900'}`}>{value}</span>
     </div>
   )
 }

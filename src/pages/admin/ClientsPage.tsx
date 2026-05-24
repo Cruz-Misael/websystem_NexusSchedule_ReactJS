@@ -82,7 +82,7 @@ export default function ClientsPage() {
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-2xl font-semibold text-gray-900">Clientes</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Clientes</h1>
           <p className="text-sm text-gray-500 mt-1">{clients.length} clientes ativos</p>
         </div>
       </div>
@@ -119,16 +119,16 @@ export default function ClientsPage() {
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="text-sm font-semibold text-brand-600">{formatCurrency(c.spent)}</p>
-                  <p className="text-xs text-gray-400">{c.total} consulta{c.total !== 1 ? 's' : ''}</p>
+                  <p className="text-xs text-gray-400">{c.total} agendamento{c.total !== 1 ? 's' : ''}</p>
                 </div>
                 {expanded === c.id ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
               </button>
 
               {expanded === c.id && (
                 <div className="border-t border-gray-50 bg-gray-50 px-4 py-3 animate-fade-in">
-                  <p className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Últimas consultas</p>
+                  <p className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Últimos agendamentos</p>
                   {clientAppts.length === 0 ? (
-                    <p className="text-sm text-gray-400">Nenhuma consulta encontrada.</p>
+                    <p className="text-sm text-gray-400">Nenhum agendamento encontrado.</p>
                   ) : (
                     <div className="flex flex-col gap-2">
                       {clientAppts.map(a => (

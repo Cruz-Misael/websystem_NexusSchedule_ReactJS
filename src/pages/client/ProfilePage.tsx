@@ -46,7 +46,7 @@ export default function ProfilePage() {
   return (
     <ClientLayout>
       <div className="max-w-lg">
-        <h1 className="font-serif text-2xl font-semibold text-gray-900 mb-2">Meu Perfil</h1>
+        <h1 className="text-2xl font-semibold text-gray-900 mb-2">Meu Perfil</h1>
         <p className="text-gray-500 text-sm mb-8">Mantenha seus dados atualizados</p>
 
         <Card>

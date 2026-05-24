@@ -53,7 +53,7 @@ export default function AnalyticsPage() {
       const d = String(i + 1).padStart(2, '0')
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${d}`
       const dayAppts = completed.filter(a => a.scheduled_date === dateStr)
-      return { dia: i + 1, receita: dayAppts.reduce((s, a) => s + a.price, 0), consultas: dayAppts.length }
+      return { dia: i + 1, receita: dayAppts.reduce((s, a) => s + a.price, 0), agendamentos: dayAppts.length }
     })
   }, [completed, year, month])
 
@@ -71,7 +71,7 @@ export default function AnalyticsPage() {
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-2xl font-semibold text-gray-900">Análises</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Análises</h1>
           <p className="text-sm text-gray-500 mt-1">Desempenho mensal</p>
         </div>
         <div className="flex items-center gap-2 bg-white border border-gray-100 rounded-xl px-3 py-2 shadow-sm">
@@ -94,7 +94,7 @@ export default function AnalyticsPage() {
           {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <StatCard label="Receita"         value={formatCurrency(revenue)} icon={<DollarSign className="w-5 h-5" />} color="purple" />
-            <StatCard label="Consultas"        value={appointments.length}     icon={<TrendingUp className="w-5 h-5" />}  color="blue" />
+            <StatCard label="Agendamentos"      value={appointments.length}     icon={<TrendingUp className="w-5 h-5" />}  color="blue" />
             <StatCard label="Clientes únicos"  value={uniqueClients}           icon={<Users className="w-5 h-5" />}       color="green" />
             <StatCard label="Taxa de conclusão" value={`${completionRate}%`}   icon={<CheckCircle className="w-5 h-5" />} color="orange" />
           </div>

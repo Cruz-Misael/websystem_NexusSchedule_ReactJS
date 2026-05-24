@@ -79,7 +79,7 @@ export default function AvailabilityPage() {
 
   return (
     <AdminLayout>
-      <h1 className="font-serif text-2xl font-semibold text-gray-900 mb-2">Disponibilidade</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-2">Disponibilidade</h1>
       <p className="text-sm text-gray-500 mb-8">Configure seus horários de atendimento e dias de folga</p>
 
       {loading ? (

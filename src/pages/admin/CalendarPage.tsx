@@ -64,7 +64,7 @@ export default function CalendarPage() {
 
   return (
     <AdminLayout>
-      <h1 className="font-serif text-2xl font-semibold text-gray-900 mb-6">Agenda</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Agenda</h1>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Calendar */}
@@ -137,10 +137,10 @@ export default function CalendarPage() {
             {!selected ? (
               <div className="text-center py-8 text-gray-400">
                 <Calendar className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Clique em um dia para ver as consultas</p>
+                <p className="text-sm">Clique em um dia para ver os agendamentos</p>
               </div>
             ) : dayAppointments.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-8">Nenhuma consulta neste dia.</p>
+              <p className="text-sm text-gray-400 text-center py-8">Nenhum agendamento neste dia.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {dayAppointments.map(a => (

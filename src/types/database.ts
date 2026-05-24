@@ -11,6 +11,8 @@ export interface Database {
           birth_date: string | null
           role: 'client' | 'therapist'
           avatar_url: string | null
+          business_id: string | null
+          staff_role: 'owner' | 'manager' | 'staff' | null
           created_at: string
           updated_at: string
         }
@@ -21,6 +23,8 @@ export interface Database {
           birth_date?: string | null
           role?: 'client' | 'therapist'
           avatar_url?: string | null
+          business_id?: string | null
+          staff_role?: 'owner' | 'manager' | 'staff' | null
           created_at?: string
           updated_at?: string
         }
@@ -31,6 +35,8 @@ export interface Database {
           birth_date?: string | null
           role?: 'client' | 'therapist'
           avatar_url?: string | null
+          business_id?: string | null
+          staff_role?: 'owner' | 'manager' | 'staff' | null
           updated_at?: string
         }
         Relationships: []
@@ -178,6 +184,76 @@ export interface Database {
           cancelled_at?: string | null
           cancellation_reason?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      business_settings: {
+        Row: {
+          id: string
+          owner_id: string
+          business_name: string
+          business_type: string
+          description: string | null
+          cnpj: string | null
+          email: string | null
+          phone: string | null
+          address: string | null
+          logo_url: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          business_name?: string
+          business_type?: string
+          description?: string | null
+          cnpj?: string | null
+          email?: string | null
+          phone?: string | null
+          address?: string | null
+          logo_url?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          business_type?: string
+          description?: string | null
+          cnpj?: string | null
+          email?: string | null
+          phone?: string | null
+          address?: string | null
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      staff_invites: {
+        Row: {
+          id: string
+          business_id: string
+          email: string
+          name: string | null
+          role: string
+          token: string
+          status: 'pending' | 'accepted' | 'expired'
+          created_at: string
+          expires_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          email: string
+          name?: string | null
+          role?: string
+          token: string
+          status?: 'pending' | 'accepted' | 'expired'
+          created_at?: string
+          expires_at?: string
+        }
+        Update: {
+          status?: 'pending' | 'accepted' | 'expired'
         }
         Relationships: []
       }

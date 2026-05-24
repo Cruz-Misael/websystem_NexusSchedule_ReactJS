@@ -53,13 +53,13 @@ export default function DashboardPage() {
   return (
     <AdminLayout>
       <div className="mb-8">
-        <h1 className="font-serif text-2xl font-semibold text-gray-900 capitalize">{todayStr}</h1>
-        <p className="text-sm text-gray-500 mt-1">Visão geral da sua agenda de hoje</p>
+        <h1 className="text-2xl font-semibold text-gray-900 capitalize">{todayStr}</h1>
+        <p className="text-sm text-gray-500 mt-1">Visão geral da agenda de hoje</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Consultas hoje"  value={active.length}         icon={<Calendar className="w-5 h-5" />} color="purple" />
+        <StatCard label="Agendamentos hoje" value={active.length}        icon={<Calendar className="w-5 h-5" />} color="purple" />
         <StatCard label="Confirmadas"     value={confirmed}             icon={<Clock className="w-5 h-5" />}    color="blue" />
         <StatCard label="Concluídas"      value={completed}             icon={<Users className="w-5 h-5" />}    color="green" />
         <StatCard label="Faturamento"     value={formatCurrency(revenue)} icon={<DollarSign className="w-5 h-5" />} color="orange" />
@@ -67,7 +67,7 @@ export default function DashboardPage() {
 
       {/* Appointment list */}
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-4">Consultas de Hoje</h2>
+        <h2 className="font-semibold text-gray-900 mb-4">Agendamentos de Hoje</h2>
         {loading ? (
           <div className="flex justify-center py-10">
             <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
@@ -75,7 +75,7 @@ export default function DashboardPage() {
         ) : appointments.length === 0 ? (
           <div className="text-center py-10 text-gray-400">
             <Calendar className="w-10 h-10 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma consulta agendada para hoje.</p>
+            <p className="text-sm">Nenhum agendamento para hoje.</p>
           </div>
         ) : (
           <div className="flex flex-col divide-y divide-gray-50">

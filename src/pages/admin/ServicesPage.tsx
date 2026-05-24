@@ -77,8 +77,8 @@ export default function ServicesPage() {
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-2xl font-semibold text-gray-900">Serviços</h1>
-          <p className="text-sm text-gray-500 mt-1">Gerencie as terapias oferecidas</p>
+          <h1 className="text-2xl font-semibold text-gray-900">Serviços</h1>
+          <p className="text-sm text-gray-500 mt-1">Gerencie os serviços oferecidos</p>
         </div>
         <Button onClick={openCreate}><Plus className="w-4 h-4" /> Novo serviço</Button>
       </div>
@@ -88,7 +88,7 @@ export default function ServicesPage() {
         <Card className="mb-6 border-brand-200 animate-fade-in">
           <h2 className="font-semibold text-gray-900 mb-4">{editing ? 'Editar serviço' : 'Novo serviço'}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <Input label="Nome" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Reiki" />
+            <Input label="Nome" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Corte de cabelo" />
             <div className="flex gap-3">
               <Input label="Duração (min)" type="number" value={form.duration_minutes} onChange={e => setForm(f => ({ ...f, duration_minutes: Number(e.target.value) }))} />
               <Input label="Preço (R$)" type="number" step="0.01" value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />

@@ -53,33 +53,35 @@ export default function MyAppointmentsPage() {
 
   return (
     <ClientLayout>
-      <h1 className="font-serif text-2xl font-semibold text-gray-900 mb-2">Minhas Consultas</h1>
-      <p className="text-gray-500 text-sm mb-6">Gerencie seus agendamentos</p>
+      <h1 className="text-2xl font-black text-zinc-900 tracking-tight mb-1">Meus Agendamentos</h1>
+      <p className="text-zinc-500 text-sm mb-6">Acompanhe e gerencie seus agendamentos</p>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 border-b border-gray-100">
+      <div className="flex gap-1 mb-6 bg-zinc-100 p-1 rounded-xl w-fit">
         {(['upcoming', 'past'] as const).map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
-              tab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+              tab === t
+                ? 'bg-white text-zinc-900 shadow-sm'
+                : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
-            {t === 'upcoming' ? `Próximas (${upcoming.length})` : `Histórico (${past.length})`}
+            {t === 'upcoming' ? `Próximos (${upcoming.length})` : `Histórico (${past.length})`}
           </button>
         ))}
       </div>
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-brand-700 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : list.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <Calendar className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">
-            {tab === 'upcoming' ? 'Você não tem consultas agendadas.' : 'Nenhuma consulta no histórico.'}
+        <div className="text-center py-16 text-zinc-400">
+          <Calendar className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm font-medium">
+            {tab === 'upcoming' ? 'Você não tem agendamentos futuros.' : 'Nenhum agendamento no histórico.'}
           </p>
         </div>
       ) : (
@@ -89,25 +91,25 @@ export default function MyAppointmentsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold text-gray-900">{a.service.name}</p>
+                    <p className="font-bold text-zinc-900">{a.service.name}</p>
                     <StatusBadge status={a.status} />
                   </div>
-                  <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-4 mt-2 text-sm text-zinc-500">
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-brand-600" />
                       {formatDate(a.scheduled_date)}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-brand-600" />
                       {formatTime(a.start_time)} – {formatTime(a.end_time)}
                     </span>
                   </div>
                   {a.client_notes && (
-                    <p className="text-xs text-gray-400 mt-2 italic">"{a.client_notes}"</p>
+                    <p className="text-xs text-zinc-400 mt-2 italic">"{a.client_notes}"</p>
                   )}
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold text-brand-600">{formatCurrency(a.price)}</p>
+                  <p className="text-sm font-black text-brand-700">{formatCurrency(a.price)}</p>
                   {a.status === 'scheduled' && (
                     <Button
                       variant="ghost"
